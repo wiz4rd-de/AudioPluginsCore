@@ -1,6 +1,9 @@
 # Every push and pull request: the core's own tests (Release and ASan/UBSan), then the full
 # AudioPluginsTemplate (both example plugins, unit tests, aliasing tests, pluginval) built against
 # this checkout of the core instead of its pinned tag.
+#
+# Release: on main, once the core tests pass, the version in VERSION is tagged as v<VERSION>
+# (only if that tag does not exist yet). So a release is: bump VERSION + CHANGELOG.md, merge.
 name: CI
 
 on:
@@ -104,3 +107,28 @@ jobs:
             template/build/linux-release/Testing/Temporary/LastTest.log
             template/build/linux-release/pluginval-logs/
           if-no-files-found: ignore
+
+  tag:
+    name: Tag v<VERSION>
+    needs: core
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the tag if it is new
+        run: |
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag exists, nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "AudioPluginsCore $tag"
+          git push origin "$tag"
+          echo "Tagged $tag" >> "$GITHUB_STEP_SUMMARY"

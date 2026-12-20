@@ -70,7 +70,8 @@ mit beiden Beispiel-Plugins, Unit-, Aliasing- und pluginval-Tests gegen diesen S
 
 1. `VERSION` erhöhen (SemVer: Patch für Fixes, Minor für neue Funktionen, Major wenn Plugin-Repos
    etwas anpassen müssen) und einen Eintrag in `CHANGELOG.md` schreiben.
-2. Nach grüner CI auf `main` taggen: `git tag v1.1.0 && git push origin v1.1.0`.
+2. Nach `main` mergen. Sind die Core-Tests grün, legt die CI den Tag `v<VERSION>` an (Job „Tag“),
+   falls es ihn noch nicht gibt.
 3. Im Template `TEMPLATE_CORE_VERSION` anheben. Die Plugin-Repos bekommen das mit dem nächsten
    Template-Sync-PR, oder man ändert den Tag dort direkt.
 
