@@ -1,0 +1,106 @@
+# Every push and pull request: the core's own tests (Release and ASan/UBSan), then the full
+# AudioPluginsTemplate (both example plugins, unit tests, aliasing tests, pluginval) built against
+# this checkout of the core instead of its pinned tag.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core tests (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            args: -DCMAKE_BUILD_TYPE=Release
+          - name: asan
+            args: -DCMAKE_BUILD_TYPE=Debug -DTEMPLATE_ENABLE_SANITIZERS=ON
+    steps:
+      - uses: actions/checkout@v4
+
+      # The template owns the list of build dependencies (scripts/install-deps.sh).
+      - uses: actions/checkout@v4
+        with:
+          repository: wiz4rd-de/AudioPluginsTemplate
+          path: .template
+
+      - name: Install build dependencies
+        run: .template/scripts/install-deps.sh
+
+      - name: Dependency cache (JUCE, Catch2)
+        uses: actions/cache@v4
+        with:
+          path: .cache/deps
+          key: deps-core-${{ hashFiles('cmake/CoreVersions.cmake', 'cmake/patches/**') }}
+
+      - name: Build and test
+        run: |
+          cmake -S . -B build -G Ninja ${{ matrix.args }}
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+  template:
+    name: AudioPluginsTemplate against this core
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wiz4rd-de/AudioPluginsTemplate
+          path: template
+
+      # Inside the template checkout, so its Docker build (which mounts only the template) sees it.
+      - uses: actions/checkout@v4
+        with:
+          path: template/.core
+
+      - name: Build image name
+        id: image
+        working-directory: template
+        run: echo "name=$(scripts/docker-build.sh --print-image)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: template
+          file: template/docker/Dockerfile
+          tags: ${{ steps.image.outputs.name }}
+          load: true
+          cache-from: type=gha,scope=build-image
+          cache-to: type=gha,scope=build-image,mode=max
+
+      - name: Dependency cache (JUCE, Catch2, pluginval)
+        uses: actions/cache@v4
+        with:
+          path: template/.cache/deps
+          key: deps-template-${{ hashFiles('template/.core/cmake/CoreVersions.cmake', 'template/.core/cmake/patches/**') }}
+
+      - name: Build and test (linux-release: unit tests, aliasing tests, pluginval)
+        working-directory: template
+        env:
+          TEMPLATE_CORE_SOURCE_DIR: ${{ github.workspace }}/template/.core
+        run: scripts/docker-build.sh linux-release
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs-template
+          path: |
+            template/build/linux-release/Testing/Temporary/LastTest.log
+            template/build/linux-release/pluginval-logs/
+          if-no-files-found: ignore
