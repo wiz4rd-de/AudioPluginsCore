@@ -93,7 +93,7 @@ jobs:
           path: template/.cache/deps
           key: deps-template-${{ hashFiles('template/.core/cmake/CoreVersions.cmake', 'template/.core/cmake/patches/**') }}
 
-      - name: Build and test (linux-release: unit tests, aliasing tests, pluginval)
+      - name: Build and test (linux-release, unit and aliasing tests, pluginval)
         working-directory: template
         env:
           TEMPLATE_CORE_SOURCE_DIR: ${{ github.workspace }}/template/.core
