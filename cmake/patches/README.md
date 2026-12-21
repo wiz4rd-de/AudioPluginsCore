@@ -7,7 +7,15 @@ Keep this list short and drop a patch as soon as the pinned upstream version con
 
 | Patch | Dependency | Why |
 |---|---|---|
-| `juce-lv2-optional-ports.patch` | JUCE 8.0.15 | JUCE declares the audio ports of non-main buses (e.g. a sidechain) as `lv2:connectionOptional`, but its LV2 wrapper reads them without a null check. Hosts may leave optional ports unconnected (pluginval's LV2 host does), which crashes the plugin. The patch treats an unconnected input port as silence and skips unconnected outputs in the suspended path. Found with pluginval on `ExampleGain` (LV2). |
+| _(none)_ | | |
 
-The patch files contain CRLF line endings, because the patched JUCE files do; `.gitattributes`
-keeps git from converting them.
+## Dropped
+
+- `juce-lv2-optional-ports.patch` (JUCE 8.0.15, removed in core v2.0.0): JUCE declared the audio
+  ports of non-main buses as `lv2:connectionOptional` but read them without a null check, so a host
+  that left a sidechain port unconnected (pluginval's LV2 host does) crashed the plugin. JUCE 9
+  fixed this upstream: `juce_audio_plugin_client_LV2.cpp` clears unconnected inputs and skips
+  unconnected outputs.
+
+Patch files must keep the line endings of the files they patch (JUCE uses CRLF); `.gitattributes`
+keeps git from converting `*.patch`.

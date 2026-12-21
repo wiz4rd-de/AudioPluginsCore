@@ -1,7 +1,7 @@
 # AudioPluginsCore
 
 Gemeinsamer Teil aller Plugin-Repos, die aus
-[AudioPluginsTemplate](https://github.com/wiz4rd-de/AudioPluginsTemplate) entstehen (JUCE 8, CMake,
+[AudioPluginsTemplate](https://github.com/wiz4rd-de/AudioPluginsTemplate) entstehen (JUCE 9, CMake,
 C++20). Ein Plugin-Repo bindet ihn über einen Versions-Tag ein. Ein Update heißt: Tag in
 `cmake/Versions.cmake` des Plugin-Repos ändern.
 
@@ -34,7 +34,7 @@ Im Plugin-Repo (so macht es das Template):
 ```cmake
 # cmake/Versions.cmake
 set(TEMPLATE_CORE_REPOSITORY "https://github.com/wiz4rd-de/AudioPluginsCore.git")
-set(TEMPLATE_CORE_VERSION "v1.0.0")
+set(TEMPLATE_CORE_VERSION "v2.0.0")
 
 # CMakeLists.txt, nach project() und den Hersteller-Daten
 include(cmake/Versions.cmake)

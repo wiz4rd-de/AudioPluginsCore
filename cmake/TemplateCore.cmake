@@ -63,8 +63,8 @@ include(CompilerWarnings)
 # =================================================================================================
 # Dependencies
 # =================================================================================================
-template_fetch_git(JUCE "https://github.com/juce-framework/JUCE.git" "${TEMPLATE_JUCE_VERSION}"
-    PATCHES "${TEMPLATE_CORE_DIR}/cmake/patches/juce-lv2-optional-ports.patch")
+# No patches at the moment. Add them with PATCHES <file>... (see cmake/patches/README.md).
+template_fetch_git(JUCE "https://github.com/juce-framework/JUCE.git" "${TEMPLATE_JUCE_VERSION}")
 
 if(TEMPLATE_ENABLE_CLAP)
     template_fetch_git(clap-juce-extensions "https://github.com/free-audio/clap-juce-extensions.git"
